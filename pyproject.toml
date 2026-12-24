@@ -1,0 +1,19 @@
+# 📦 きがけっと うらかた のパッケージ定義
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kigaketto-urakata"
+version = "0.1.0"
+description = "きがけっと うらかた — 開発・運用向け小さな道具箱（気が利く道具を、ポケットに）"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+kigaketto-urakata = "kigaketto_urakata.cli:main"
+
+[tool.setuptools]
+packages = ["kigaketto_urakata"]

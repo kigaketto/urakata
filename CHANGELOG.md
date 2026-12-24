@@ -1,0 +1,18 @@
+# 変更履歴
+
+## v0.1.0（2026-12-24）
+
+きがけっと うらかた（Kigaketto Urakata）の初回リリース。
+気が利く道具を、ポケットに。
+
+- `env-diff`: .env差分チェッカー（値は表示しない）
+- `log-summary`: ログのエラー行抽出と重複集約
+- `cron`: Cron式の日本語化と次回実行時刻の計算
+- `api-diff`: JSON/APIレスポンスのキー増減・型変化検出
+- `watch`: DNS・TCP・TLS証明書期限の確認
+- `release-notes`: Conventional Commits分類によるリリースノート下書き生成
+- `dep-risk`: package.json / requirements.txt の依存更新リスク一覧
+- `password`: 読み間違えないパスワード・パスフレーズ生成
+- `convert`: タイムスタンプ・色・進数・単位の1入力変換
+- `webhook`: ローカルWebhook受け皿（受信・保存・一覧・再送・差分）
+- Python 3.12 標準ライブラリのみ、外部依存なし
