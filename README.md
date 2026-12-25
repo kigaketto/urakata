@@ -1,53 +1,62 @@
-# きがけっと うらかた（Kigaketto Urakata）
+# Kigaketto Urakata
 
-気が利く道具を、ポケットに。
+[English](README.md) | [日本語](README.ja.md)
 
-開発・運用の「地味だけど困る」作業をまとめた、小さなCLI道具箱です。
-Python 3.12 の標準ライブラリのみで動作し、外部依存はありません。
+Thoughtful tools, in your pocket.
 
-## 使い方
+A small CLI toolbox for the unglamorous but troublesome tasks of
+development and operations. It runs on the Python 3.12 standard library
+only, with no external dependencies.
 
-プロジェクト直下で、モジュールとして実行します。
+## Quick start
+
+Run it as a module from the project root.
 
 ```bash
 python -m kigaketto_urakata --help
 python -m kigaketto_urakata --version
 ```
 
-### 1. .env差分チェッカー
+## Features
 
-`.env.example` と `.env` を比較し、欠落・空・余分のキーだけを表示します。
-**値は一切表示しません。** 差分があると終了コード1を返します（CI向け）。
+### 1. .env diff checker
+
+Compares `.env.example` with `.env` and shows only missing, empty, and
+extra keys. **Values are never displayed.** Exits with code 1 when there
+is a difference (for CI).
 
 ```bash
 python -m kigaketto_urakata env-diff .env.example .env
 python -m kigaketto_urakata env-diff .env.example .env --json
 ```
 
-### 2. ログ要約
+### 2. Log summary
 
-エラー行（ERROR / FATAL / Exception など）を抽出し、日時や数値などの
-可変部分を伏せて重複集約します。初回・最終発生と件数順に表示します。
+Extracts error lines (ERROR / FATAL / Exception and similar), masks
+variable parts such as timestamps and numbers, and aggregates
+duplicates. Shows first and last occurrence, ordered by count.
 
 ```bash
 python -m kigaketto_urakata log-summary app.log
 python -m kigaketto_urakata log-summary app.log --warn --top 10
 ```
 
-### 3. Cron日本語変換
+### 3. Cron expression explainer
 
-5フィールド形式（分 時 日 月 曜日）のCron式を日本語化し、
-次回実行時刻を表示します。日と曜日の両指定は標準CronのOR条件です。
+Explains a five-field cron expression (minute, hour, day, month,
+weekday) in Japanese and shows the next run times. When both day and
+weekday are specified, standard cron OR semantics apply.
 
 ```bash
 python -m kigaketto_urakata cron '*/15 9-17 * * 1-5'
 python -m kigaketto_urakata cron '0 0 29 2 *' --tz UTC --count 3
 ```
 
-### 4. API差分モニター
+### 4. API diff monitor
 
-JSONファイル同士、またはURL取得結果と保存スナップショットを比較し、
-キー増減・型変化を検出します。`--values` で値の変化も表示します。
+Compares two JSON files, or a fetched URL result against a saved
+snapshot, and detects added/removed keys and type changes. `--values`
+also shows value changes.
 
 ```bash
 python -m kigaketto_urakata api-diff old.json new.json
@@ -55,64 +64,68 @@ python -m kigaketto_urakata api-diff --url https://example.com/api --snapshot sn
 python -m kigaketto_urakata api-diff --url https://example.com/api --snapshot snap.json --update
 ```
 
-スナップショットが無い場合は初回として保存し、次回から比較します。
+When no snapshot exists, the first run saves one and later runs compare
+against it.
 
-### 5. SSL・DNS・死活ウォッチャー
+### 5. SSL / DNS / liveness watcher
 
-DNS解決、TCP接続（応答時間）、TLS証明書の期限と発行者を確認します。
-ポート443以外では `--tls` でTLS確認を強制、`--no-tls` で省略できます。
+Checks DNS resolution, TCP connectivity (response time), and the TLS
+certificate expiry and issuer. On ports other than 443, `--tls` forces
+the TLS check and `--no-tls` skips it.
 
 ```bash
 python -m kigaketto_urakata watch example.com
 python -m kigaketto_urakata watch example.com --port 8443 --tls
 ```
 
-### 6. GitHub Release下書き
+### 6. GitHub Release draft
 
-`git log` またはコミット一覧テキストを Conventional Commits で分類し、
-Markdownのリリースノート下書きを生成します。破壊的変更（`!` や
-`BREAKING CHANGE`）は冒頭にまとめます。
+Classifies `git log` output or a commit list by Conventional Commits
+and generates a Markdown release-notes draft. Breaking changes (`!` or
+`BREAKING CHANGE`) are collected at the top.
 
 ```bash
 python -m kigaketto_urakata release-notes --repo . --range v0.1.0..HEAD --version v0.2.0
 git log --oneline | python -m kigaketto_urakata release-notes --input - --version v0.2.0
 ```
 
-### 7. 依存更新リスク一覧
+### 7. Dependency update risk list
 
-旧新2つの `package.json` / `requirements.txt` を比較し、
-メジャー／マイナー／パッチ更新などをリスク順に表示します。
+Compares old and new `package.json` / `requirements.txt` files and
+lists major / minor / patch updates in risk order.
 
 ```bash
 python -m kigaketto_urakata dep-risk old/package.json package.json
 python -m kigaketto_urakata dep-risk requirements-old.txt requirements.txt
 ```
 
-### 8. 読み間違えないパスワード生成
+### 8. Unambiguous password generator
 
-`0/O`、`1/l/I` など紛らわしい文字を除外して生成します。
-単語組み合わせ方式（パスフレーズ）にも対応します。
+Generates passwords excluding easily confused characters such as
+`0/O` and `1/l/I`. A word-combination (passphrase) mode is also
+available.
 
 ```bash
 python -m kigaketto_urakata password --length 20 --symbols --count 3
 python -m kigaketto_urakata password --words 4 --digit
 ```
 
-### 9. 1入力なんでも変換
+### 9. One-input converter
 
-入力を自動判定して、該当する変換をまとめて表示します。
+Auto-detects the input and shows every applicable conversion at once.
 
 ```bash
-python -m kigaketto_urakata convert 1700000000     # タイムスタンプ・進数・バイト
-python -m kigaketto_urakata convert '#3a7bd5'      # HEX / RGB / HSL
-python -m kigaketto_urakata convert 150cm          # 長さの単位換算
-python -m kigaketto_urakata convert 500MB          # 容量の単位換算
-python -m kigaketto_urakata convert '2026-01-01 12:00'  # 日時→タイムスタンプ
+python -m kigaketto_urakata convert 1700000000          # timestamp, bases, bytes
+python -m kigaketto_urakata convert '#3a7bd5'           # HEX / RGB / HSL
+python -m kigaketto_urakata convert 150cm               # length units
+python -m kigaketto_urakata convert 500MB               # size units
+python -m kigaketto_urakata convert '2026-01-01 12:00'  # date/time to timestamp
 ```
 
-### 10. ローカルWebhook受け皿
+### 10. Local webhook receiver
 
-ローカルHTTPサーバーでWebhookを受信・保存し、一覧・詳細・再送・差分ができます。
+Receives and stores webhooks on a local HTTP server, with listing,
+detail view, replay, and diff.
 
 ```bash
 python -m kigaketto_urakata webhook serve --port 8765
@@ -122,30 +135,31 @@ python -m kigaketto_urakata webhook replay <ID> --to http://127.0.0.1:3000/hook
 python -m kigaketto_urakata webhook diff <ID1> <ID2>
 ```
 
-保存先は既定で `.kigaketto-webhooks/`（`--dir` で変更可）。
-IDは前方一致で指定できます。
+Storage defaults to `.kigaketto-webhooks/` (change with `--dir`). IDs
+can be given as a prefix.
 
-## 制限
+## Limitations
 
-- Cronは5フィールド形式のみ対応（秒フィールド、`@daily` などの別名は未対応）。
-  タイムゾーンの夏時間で存在しない時刻は、壁時計時刻のまま表示します。
-- ログ要約の集約は正規表現による簡易正規化です。複数行スタックトレースは
-  行単位で扱います。
-- 依存リスク判定はバージョン指定文字列の数値比較です。`^` や `>=` の
-  解決結果（実際にインストールされる版）までは追いません。
-- Webhook受け皿は開発用です。認証やTLSはないため、既定の
-  `127.0.0.1` 待ち受けのまま使うことを推奨します。本文はテキストとして保存します。
-- `watch` の証明書確認は標準の信頼ストアで検証します。
-  自己署名証明書はTLS失敗として表示されます。
+- Cron support is five-field only (no seconds field, no aliases such as
+  `@daily`). Times that do not exist due to daylight saving are shown
+  as wall-clock times.
+- Log aggregation uses simple regex normalization. Multi-line stack
+  traces are handled line by line.
+- Dependency risk is judged by numeric comparison of version specifier
+  strings. It does not resolve what `^` or `>=` actually installs.
+- The webhook receiver is for development. It has no authentication or
+  TLS, so keep the default `127.0.0.1` bind. Bodies are stored as text.
+- `watch` verifies certificates against the standard trust store.
+  Self-signed certificates are reported as TLS failures.
 
-## テスト
+## Development
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-ネットワークを使うテストはローカルサーバーで代替しています。
+Tests that would use the network substitute a local server.
 
-## ライセンス
+## License
 
-MIT License（LICENSEを参照）
+MIT License (see `LICENSE`).
