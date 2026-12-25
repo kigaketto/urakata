@@ -118,7 +118,7 @@ jobs:
               for p in sorted(pathlib.Path("kigaketto_urakata").rglob("*")):
                   if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc":
                       z.write(p, f"{root}/{p.as_posix()}")
-              for name in ["pyproject.toml", "README.md", "LICENSE", "CHANGELOG.md"]:
+              for name in ["pyproject.toml", "requirements.lock.txt", "README.md", "LICENSE", "CHANGELOG.md"]:
                   z.write(name, f"{root}/{name}")
           PY
       # 📝 Release本文を作る（先頭に実機確認・本番反映を明記し、CHANGELOG該当節を転記）
