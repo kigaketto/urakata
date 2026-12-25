@@ -118,12 +118,27 @@ python -m kigaketto_urakata webhook diff <ID1> <ID2>
 
 保存先は既定で `.kigaketto-webhooks/`（`--dir` で変更可）。IDは前方一致で指定できます。
 
+### 11. 入力からの道具提案（detect）
+
+入力の形（Cron式・.env形式・JSON・ログ行・URL・ホスト名など）を軽量判定し、候補道具と実行例コマンドを提示します。自動実行はせず、入力内容を外部送信・保存することもありません。秘密情報らしき部分は表示をマスクします。判定できない場合は全道具一覧（`--help`）へ誘導します。
+
+```bash
+python -m kigaketto_urakata detect '*/15 9-17 * * 1-5'
+python -m kigaketto_urakata detect https://example.com/api/items
+python -m kigaketto_urakata detect --file app.log
+cat data.json | python -m kigaketto_urakata detect
+python -m kigaketto_urakata detect example.com --json
+```
+
+考え方は、DevToysのSmart Detection（手元の内容から適合する道具を提案する仕組み）を参考にしました。文章・コード・素材の転用はありません。出典: https://github.com/DevToys-app/DevToys 、https://www.devtoys.app/doc/articles/extension-development/guidelines/UX/support-smart-detection.html
+
 ## 制限
 
 - Cronは5フィールド形式のみ対応（秒フィールド、`@daily` などの別名は未対応）。タイムゾーンの夏時間で存在しない時刻は、壁時計時刻のまま表示します。
 - ログ要約の集約は正規表現による簡易正規化です。複数行スタックトレースは行単位で扱います。
 - 依存リスク判定はバージョン指定文字列の数値比較です。`^` や `>=` の解決結果（実際にインストールされる版）までは追いません。
 - Webhook受け皿は開発用です。認証やTLSはないため、既定の `127.0.0.1` 待ち受けのまま使うことを推奨します。本文はテキストとして保存します。
+- `detect` は形だけの軽量判定のため、提案が外れたり漏れたりすることがあります。マスクも簡易的なものなので、本物の秘密情報を貼り回らないでください。
 - `watch` の証明書確認は標準の信頼ストアで検証します。自己署名証明書はTLS失敗として表示されます。
 
 ## 開発・テスト

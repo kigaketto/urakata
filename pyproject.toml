@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kigaketto-urakata"
-version = "0.1.0"
+version = "0.2.0"
 description = "きがけっと うらかた — 開発・運用向け小さな道具箱（気が利く道具を、ポケットに）"
 readme = "README.md"
 requires-python = ">=3.12"

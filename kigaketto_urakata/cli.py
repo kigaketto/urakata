@@ -14,6 +14,7 @@ from . import api_diff as api_diff_mod
 from . import convert as convert_mod
 from . import cron_jp
 from . import dep_risk
+from . import detect as detect_mod
 from . import env_diff as env_diff_mod
 from . import log_summary
 from . import password_gen
@@ -167,6 +168,30 @@ def _cmd_webhook(args: argparse.Namespace) -> int:
     return 2
 
 
+def _cmd_detect(args: argparse.Namespace) -> int:
+    # 💡 文字列引数・ファイル・標準入力（- または省略）の順に読む
+    filename = ""
+    if args.file:
+        filename = args.file
+        text = Path(args.file).read_text(encoding="utf-8", errors="replace")
+    elif args.value and args.value != ["-"]:
+        text = " ".join(args.value)
+    else:
+        text = sys.stdin.read()
+    suggestions = detect_mod.detect(text, filename=filename)
+    if args.json:
+        payload = {
+            "preview": detect_mod.preview(text),
+            "secret_masked": detect_mod.contains_secret(text),
+            "suggestions": [dataclasses.asdict(item) for item in suggestions],
+            "all_tools": [tool for tool, _ in detect_mod.ALL_TOOLS],
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(detect_mod.format_suggestions(text, suggestions))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """📌 引数パーサーを構築する。"""
     parser = argparse.ArgumentParser(
@@ -257,6 +282,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help=f"保存先ディレクトリ（既定 {webhook_sink.DEFAULT_DIR}）")
     p.add_argument("--to", default="", help="replayの再送先URL")
     p.set_defaults(func=_cmd_webhook)
+
+    p = sub.add_parser("detect", help="入力内容から候補道具を提案（自動実行なし）")
+    p.add_argument("value", nargs="*", help="判定したい文字列（- または省略で標準入力）")
+    p.add_argument("--file", default="", help="判定したいファイルのパス")
+    p.add_argument("--json", action="store_true", help="JSON形式で出力")
+    p.set_defaults(func=_cmd_detect)
 
     return parser
 

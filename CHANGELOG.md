@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `detect`: 入力内容（文字列引数・ファイル・標準入力）から候補道具と実行例を提案するサブコマンドを追加し、版をv0.2.0へ上げた。Cron式・.env形式・JSON・ログ行・URL・ホスト名等を軽量判定し、自動実行はしない。秘密情報らしき入力は表示をマスクし、入力内容は外部送信・保存しない。判定不能時は全道具一覧へ誘導する。考え方はDevToysのSmart Detectionを参考にした（出典: https://github.com/DevToys-app/DevToys 、https://www.devtoys.app/doc/articles/extension-development/guidelines/UX/support-smart-detection.html 。文章・コード・素材の転用なし）。
+
 - イシュー・プルリクエスト運用を全リポジトリ共通の形へ統一した（小さい話題ごとにイシューを一つ作成し、節目ごとにメモコメントを残す。イシューテンプレート3種、PRテンプレート、ラベル体系、CONTRIBUTINGの明記）。
 
 - READMEを英日二本立てにした（README.md / README.ja.md）。

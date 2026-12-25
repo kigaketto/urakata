@@ -138,6 +138,28 @@ python -m kigaketto_urakata webhook diff <ID1> <ID2>
 Storage defaults to `.kigaketto-webhooks/` (change with `--dir`). IDs
 can be given as a prefix.
 
+### 11. Input-based tool suggestions (detect)
+
+Lightly inspects the shape of the input — a cron expression, `.env`
+format, JSON, log lines, a URL, a hostname, and so on — and suggests
+candidate tools with example commands. It never runs anything
+automatically, never sends or stores the input, and masks anything
+that looks like a secret in its display. When nothing matches, it
+points you to the full tool list (`--help`).
+
+```bash
+python -m kigaketto_urakata detect '*/15 9-17 * * 1-5'
+python -m kigaketto_urakata detect https://example.com/api/items
+python -m kigaketto_urakata detect --file app.log
+cat data.json | python -m kigaketto_urakata detect
+python -m kigaketto_urakata detect example.com --json
+```
+
+The idea is inspired by DevToys' Smart Detection (suggesting suitable
+tools from the content at hand). No text, code, or assets were copied.
+Sources: https://github.com/DevToys-app/DevToys and
+https://www.devtoys.app/doc/articles/extension-development/guidelines/UX/support-smart-detection.html
+
 ## Limitations
 
 - Cron support is five-field only (no seconds field, no aliases such as
@@ -149,6 +171,8 @@ can be given as a prefix.
   strings. It does not resolve what `^` or `>=` actually installs.
 - The webhook receiver is for development. It has no authentication or
   TLS, so keep the default `127.0.0.1` bind. Bodies are stored as text.
+- `detect` is a lightweight shape check, so suggestions can be wrong
+  or missing. Masking is best-effort; do not paste real secrets around.
 - `watch` verifies certificates against the standard trust store.
   Self-signed certificates are reported as TLS failures.
 
